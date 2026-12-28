@@ -1,0 +1,7 @@
+(function(){
+const settings=document.getElementById('settings');
+if(settings){let box=document.createElement('div');box.className='card';box.innerHTML='<div class="card-title">Alertes d’échéance</div><div class="muted">À chaque ouverture, les actions en retard ou dues aujourd’hui sont signalées. Les notifications système restent facultatives.</div><button class="small" style="margin-top:12px" onclick="enableTaskNotifications()">Activer les notifications système</button>';settings.append(box)}
+window.enableTaskNotifications=async function(){if(!('Notification'in window)){toast('Notifications système non prises en charge ici');return}let p=Notification.permission;if(p==='default')p=await Notification.requestPermission();toast(p==='granted'?'Notifications autorisées':'Notifications non autorisées')};
+window.checkTaskDeadlines=function(){let today=new Date().toISOString().slice(0,10),due=(db.tasks||[]).filter(t=>!t.done&&t.due&&t.due<=today);if(!due.length)return;let stamp='rucher-alert-'+today+'-'+due.length;if(localStorage.getItem(stamp))return;localStorage.setItem(stamp,'1');toast(due.length===1?'1 action est échue ou due aujourd’hui':due.length+' actions sont échues ou dues aujourd’hui');if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Carnet de rucher',{body:due.length+' action(s) à vérifier',tag:'rucher-due-'+today})}catch{}}};
+setTimeout(checkTaskDeadlines,800);
+})();
